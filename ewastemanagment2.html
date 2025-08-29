@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoWarriors - Recycle & Win</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #ff7e5f, #a67ff5);
+            text-align: center;
+            color: white;
+        }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            color: black;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        video, canvas {
+            width: 100%;
+            border-radius: 10px;
+        }
+        button {
+            padding: 10px;
+            background: green;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
+        button:hover {
+            background: darkgreen;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>EcoWarriors: Recycle & Win!</h1>
+        <p>Capture your E-Waste via Webcam to earn eco-points!</p>
+        <video id="webcam" autoplay></video>
+        <canvas id="snapshot" style="display:none;"></canvas>
+        <button onclick="captureImage()">Capture & Submit</button>
+        <p>Your Eco-Points: <span id="points">0</span></p>
+    </div>
+
+    <script>
+        let points = localStorage.getItem("ecoPoints") || 0;
+        document.getElementById("points").innerText = points;
+
+        const video = document.getElementById('webcam');
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => { video.srcObject = stream; })
+            .catch(err => console.error("Error accessing webcam:", err));
+
+        function captureImage() {
+            const canvas = document.getElementById('snapshot');
+            const context = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            let imageData = canvas.toDataURL("image/png");
+            localStorage.setItem("capturedImage", imageData);
+            points = parseInt(points) + 10;
+            localStorage.setItem("ecoPoints", points);
+            document.getElementById("points").innerText = points;
+            alert("Image captured & points added!");
+        }
+    </script>
+</body>
+</html>

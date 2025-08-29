@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoWarriors - E-Waste Recycling Game</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap');
+    :root {
+      --primary-color: #FF6F61;
+      --secondary-color: #6B5B95;
+      --accent-color: #88B04B;
+      --background-gradient: linear-gradient(135deg, #FF6F61, #6B5B95, #88B04B);
+      --dark-bg: #2E2E2E;
+      --light-bg: #FFFFFF;
+      --text-color-dark: #2E2E2E;
+      --text-color-light: #FFFFFF;
+      --card-bg-dark: rgba(0, 0, 0, 0.8);
+      --card-bg-light: rgba(255, 255, 255, 0.95);
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Orbitron', sans-serif;
+      background: var(--background-gradient);
+      color: var(--text-color-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: all 0.5s;
+      animation: fadeIn 1s ease-in;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .game-container {
+      background: var(--card-bg-light);
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 900px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+      position: relative;
+      animation: popUp 1s ease-in-out;
+    }
+    @keyframes popUp {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    h1 {
+      color: var(--primary-color);
+      margin-bottom: 1rem;
+      text-shadow: 0 0 20px var(--primary-color);
+      animation: slideDown 1s ease;
+    }
+    @keyframes slideDown {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .upload-section, .eco-points-display, .leaderboard {
+      background: var(--card-bg-dark);
+      padding: 1rem;
+      border-radius: 10px;
+      margin: 1rem 0;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.6);
+      animation: fadeIn 1.2s;
+    }
+    button {
+      background: var(--accent-color);
+      color: var(--text-color-light);
+      padding: 0.8rem 1.5rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 0 12px var(--accent-color);
+      margin: 0.5rem;
+      transition: all 0.3s ease;
+    }
+    button:hover {
+      background: #FF6F61;
+      transform: scale(1.1);
+    }
+    video {
+      width: 300px;
+      border-radius: 10px;
+      margin: 1rem 0;
+      box-shadow: 0 0 15px var(--secondary-color);
+      animation: fadeIn 1.5s;
+    }
+    footer {
+      margin-top: 2rem;
+      color: #ccc;
+      font-size: 0.8rem;
+      animation: fadeIn 2s;
+    }
+    .leaderboard {
+      color: var(--text-color-light);
+    }
+    .leaderboard h3 {
+      color: var(--accent-color);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-container">
+    <h1>EcoWarriors: Recycle & Win!</h1>
+
+    <div class="upload-section">
+      <p>Capture your E-Waste via Webcam to earn eco-points!</p>
+      <video id="webcam" autoplay></video>
+      <br />
+      <button onclick="captureImage()">Capture & Submit</button>
+    </div>
+
+    <div class="eco-points-display">
+      <h3>Your Eco-Points: <span id="ecoPoints">0</span></h3>
+      <button onclick="redeemPoints()">Redeem Points</button>
+    </div>
+
+    <div class="leaderboard">
+      <h3>Leaderboard</h3>
+      <ol id="leaderboardList">
+        <li>Alice - 50 pts</li>
+        <li>Bob - 40 pts</li>
+        <li>Charlie - 30 pts</li>
+      </ol>
+    </div>
+
+    <button onclick="signInWithGoogle()">Sign in with Google</button>
+
+    <footer>© 2025 EcoWarriors. All Rights Reserved.</footer>
+  </div>
+
+  <!-- Firebase SDK v8 -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBllwhGxrt3jxRQ4zobyi76kwklHHPqQ0c",
+      authDomain: "eco-world-1a43d.firebaseapp.com",
+      projectId: "eco-world-1a43d",
+      storageBucket: "eco-world-1a43d.appspot.com",
+      messagingSenderId: "455865371731",
+      appId: "1:455865371731:web:9b401c3a578f17c83b4aa6",
+      measurementId: "G-YVS0GK04GN"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const provider = new firebase.auth.GoogleAuthProvider();
+
+    function signInWithGoogle() {
+      auth.signInWithPopup(provider)
+        .then((result) => {
+          console.log("User signed in: ", result.user);
+          alert(`Welcome ${result.user.displayName}`);
+        }).catch((error) => {
+          console.error(error);
+          alert('Error signing in');
+        });
+    }
+  </script>
+
+  <script>
+    let ecoPoints = 0;
+    const video = document.getElementById('webcam');
+    const ecoPointsDisplay = document.getElementById('ecoPoints');
+    const leaderboardList = document.getElementById('leaderboardList');
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        video.srcObject = stream;
+      })
+      .catch(err => {
+        alert('Webcam access denied or not supported.');
+      });
+
+    function captureImage() {
+      if (video.videoWidth === 0 || video.videoHeight === 0) {
+        alert('Webcam not ready yet!');
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const imageData = canvas.toDataURL('image/png');
+
+      fetch('/upload_image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: imageData })
+      })
+      .then(response => response.json())
+      .then(data => {
+        console.log(data.message);
+        ecoPoints += 10;
+        ecoPointsDisplay.innerText = ecoPoints;
+        alert('E-Waste submitted! +10 points');
+        updateLeaderboard();
+      })
+      .catch(err => {
+        console.error('Error:', err);
+        alert('Error submitting image');
+      });
+    }
+
+    function redeemPoints() {
+      if (ecoPoints >= 30) {
+        alert('Congratulations! You redeemed 30 points for a reward!');
+        ecoPoints -= 30;
+        ecoPointsDisplay.innerText = ecoPoints;
+      } else {
+        alert('Not enough points to redeem!');
+      }
+    }
+
+    function updateLeaderboard() {
+      leaderboardList.innerHTML += `<li>You - ${ecoPoints} pts</li>`;
+    }
+  </script>
+
+</body>
+</html>
